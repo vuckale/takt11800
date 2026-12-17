@@ -15,6 +15,10 @@ Originally designed for use in server rooms and rack-mounted setups
 - **Drop-In Compatible**
 - **USB-C Connectivity**
 
+### VIAL Overview
+
+![Default Layout](https://github.com/vuckale/takt11800/blob/master/Docs/pngs/vial.png "VIAL Overview")
+
 ### BOM and CPL Orientation
 
 The included BOM (Bill of Materials) and CPL (Component Placement List) are provided for orientation purposes. Depending on the assembly options selected and any variations in components, you may need to adjust these files when placing your order to ensure correct assembly
