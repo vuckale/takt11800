@@ -3,16 +3,16 @@
 
 
 void turn_on_led(pin_t pin) {
-    writePinHigh(pin);
+    gpio_write_pin_high(pin);
 }
 
 void turn_off_led(pin_t pin) {
-    writePinLow(pin);
+    gpio_write_pin_low(pin);
 }
 
 void matrix_init_user(void) {
-    setPinOutput(LAYER_LED);
-    writePinLow(LAYER_LED);
+    gpio_set_pin_output(LAYER_LED);
+    gpio_write_pin_low(LAYER_LED);
 }
 
 layer_state_t layer_state_set_user(layer_state_t state) {
