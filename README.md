@@ -15,9 +15,9 @@ Originally designed for use in server rooms and rack-mounted setups
 - **Drop-In Compatible**
 - **USB-C Connectivity**
 
-### VIAL Overview
+### VIA Overview
 
-![Default Layout](https://github.com/vuckale/takt11800/blob/master/Docs/pngs/via.png "VIAL Overview")
+![Default Layout](https://github.com/vuckale/takt11800/blob/master/Docs/pngs/via.png "VIA Overview")
 
 ### VIAL Overview
 
