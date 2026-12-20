@@ -1,5 +1,9 @@
 # takt11800 - Compaq MX 11800 QMK/VIA Replacement PCB
-![Default Layout](https://github.com/vuckale/takt11800/blob/master/Docs/img/overview.jpg "Overview")
+
+<p align="center">
+  <img src="Docs/pcbway/pcbway_pcb_showcase.JPEG" alt="PCBWay PCB Showcase" width="56%">
+  <img src="Docs/img/overview.jpg" alt="Default Layout" title="Overview" width="42%">
+</p>
 
 Sponsored by PCBWay - [Read More](#pcbway)
 
@@ -47,9 +51,7 @@ The extended layout adds support for additional four bottom row variations, whic
 
 ## PCBWay
 
-![PCBWAY PCB Showcase](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_pcb_showcase.JPEG)
-
-### Ordering Process
+### Ordering Process PCBWay
 
 The prototype PCB was manufactured by PCBWay. All files required to fabricate the board are available in the Fabrication Folder of this repository
 
