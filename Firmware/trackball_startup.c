@@ -4,6 +4,9 @@
 #include "ps2.h"
 #include "ps2_mouse.h"
 #include "print.h"
+#ifdef TAKT_VIA_TRACKBALL
+#    include "takt_trackball.h"
+#endif
 
 extern volatile uint32_t ps2_edges, ps2_bad, ps2_bytes;
 extern bool ps2_empty;
@@ -89,7 +92,13 @@ void __wrap_ps2_mouse_init(void) {
 }
 
 void __wrap_ps2_mouse_task(void) {
-    if (ready) __real_ps2_mouse_task();
+    if (!ready) return;
+#ifdef TAKT_VIA_TRACKBALL
+    // button-only packets must be handled before QMK emits a click
+    takt_trackball_task();
+#else
+    __real_ps2_mouse_task();
+#endif
 }
 
 void ps2_mouse_moved_user(report_mouse_t *report) {

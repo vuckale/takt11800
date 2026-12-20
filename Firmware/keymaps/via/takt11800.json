@@ -3,6 +3,33 @@
     "vendorId": "0x1209",
     "productId": "0x2E18",
     "matrix": {"rows": 14, "cols": 9},
+    "menus": [
+        {
+            "label": "Trackball",
+            "content": [
+                {
+                    "label": "Sensitivity",
+                    "content": [
+                        {"label": "Pointer speed", "type": "range", "options": [1, 10], "unit": "×", "content": ["id_takt_speed", 0, 1]},
+                        {"label": "Horizontal scroll speed", "type": "range", "options": [1, 20], "content": ["id_takt_scroll_h", 0, 2]},
+                        {"label": "Vertical scroll speed", "type": "range", "options": [1, 20], "content": ["id_takt_scroll_v", 0, 3]},
+                        {"label": "Reverse left/right scrolling", "type": "toggle", "content": ["id_takt_invert_h", 0, 4]},
+                        {"label": "Reverse up/down scrolling", "type": "toggle", "content": ["id_takt_invert_v", 0, 5]},
+                        {"label": "Restore trackball defaults", "type": "button", "options": [1], "content": ["id_takt_reset", 0, 6]}
+                    ]
+                },
+                {
+                    "label": "Buttons",
+                    "content": [
+                        {"label": "Left button", "type": "keycode", "content": ["id_takt_left", 0, 7]},
+                        {"label": "Right button", "type": "keycode", "content": ["id_takt_right", 0, 8]},
+                        {"label": "Left + right together", "type": "keycode", "content": ["id_takt_both", 0, 9]},
+                        {"label": "Hold and roll to scroll", "type": "dropdown", "options": [["Off", 0], ["Left button", 1], ["Right button", 2]], "content": ["id_takt_scroll_button", 0, 10]}
+                    ]
+                }
+            ]
+        }
+    ],
     "layouts": {
         "labels": [
             "Split Backspace",

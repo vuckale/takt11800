@@ -31,8 +31,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 /*############## PS2 Mouse ##################*/
 
-# define PS2_CLOCK_PIN   A0
-# define PS2_DATA_PIN    A1
+#define PS2_CLOCK_PIN A0
+#define PS2_DATA_PIN  A1
+
+// Trackball sensitivity
+#define MOUSE_EXTENDED_REPORT
+#define PS2_MOUSE_X_MULTIPLIER 3
+#define PS2_MOUSE_Y_MULTIPLIER 3
+
+// Scroll sensitivity
+#define PS2_MOUSE_SCROLL_DIVISOR_H 3
+#define PS2_MOUSE_SCROLL_DIVISOR_V 3
 
 /*###########################################*/
 
