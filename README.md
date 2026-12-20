@@ -21,11 +21,11 @@ Originally designed for use in server rooms and rack-mounted setups
 
 ### VIA Overview
 
-![Default Layout](https://github.com/vuckale/takt11800/blob/master/Docs/img/via.png "VIA Overview")
+![Default Layout](Docs/img/via.png "VIA Overview")
 
 ### VIAL Overview
 
-![Default Layout](https://github.com/vuckale/takt11800/blob/master/Docs/img/vial.png "VIAL Overview")
+![Default Layout](Docs/img/vial.png "VIAL Overview")
 
 ### BOM and CPL Orientation
 
@@ -34,20 +34,20 @@ The included BOM (Bill of Materials) and CPL (Component Placement List) are prov
 # Layout
 
 ## Default Layout
-![Default Layout](https://github.com/vuckale/takt11800/blob/master/Docs/img/default_layout.jpg "Default Layout")
+![Default Layout](Docs/img/default_layout.jpg "Default Layout")
 
 This PCB supports multiple layout options. The previous image shows the default layout with colored keys and marked unit sizes that support alternate layouts. The default layout represents the configuration the keyboard is most commonly found in: ANSI enter with a 2.25u enter key, stepped caps lock, and a winkeyless 7u bottom row.
 
 ## Extended Layout
-![Extended Layout](https://github.com/vuckale/takt11800/blob/master/Docs/img/extended_layout.jpg "Extended Layout")
+![Extended Layout](Docs/img/extended_layout.jpg "Extended Layout")
 
 The extended layout adds support for additional four bottom row variations, which are marked on the image with the letters b–e. For easier assembly, these are also labeled on the PCB itself, with unit sizes marked next to the switch holes and a–e marked on the stabilizer holes. Additionally, the extended layout supports a non-stepped caps lock key, ISO enter, split left shift and a backspace and 2u shift that can be split into two 1u keys. The numpad can also be converted into a full 1u macropad
 
 ## PCB Overview
-![Top View](https://github.com/vuckale/takt11800/blob/master/Docs/img/3d_pcb_front.jpg "Top View")
-![Back View](https://github.com/vuckale/takt11800/blob/master/Docs/img/3d_pcb_back.jpg "Back View")
-![MCU View](https://github.com/vuckale/takt11800/blob/master/Docs/img/3d_mcu.jpg "MCU View")
-![PS/2 Interface View](https://github.com/vuckale/takt11800/blob/master/Docs/img/3d_ps2_interface.jpg "PS/2 Interface View")
+![Top View](Docs/img/3d_pcb_front.jpg "Top View")
+![Back View](Docs/img/3d_pcb_back.jpg "Back View")
+![MCU View](Docs/img/3d_mcu.jpg "MCU View")
+![PS/2 Interface View](Docs/img/3d_ps2_interface.jpg "PS/2 Interface View")
 
 ## PCBWay
 
@@ -55,7 +55,7 @@ The extended layout adds support for additional four bottom row variations, whic
 
 The prototype PCB was manufactured by PCBWay. All files required to fabricate the board are available in the Fabrication Folder of this repository
 
-![PCBWAY initial ui](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_init_ui.png)
+![PCBWAY initial ui](Docs/pcbway/pcbway_init_ui.png)
 
 The PCB was ordered from PCBWay by uploading the Gerber files as a .zip archive. The ordering interface automatically populated most manufacturing parameters with default values suitable for a standard 2-layer PCB. The only parameter I initially changed was the solder mask color to black for aesthetic reasons.
 
@@ -63,7 +63,7 @@ Other configurable manufacturing parameters include panelization, layer count, b
 
 Additional options include custom FR-4 Tg ratings, castellated holes, edge plating, impedance control, and removal of the manufacturer's product number.
 
-![PCBWAY solder mask color](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_solder_mask.png)
+![PCBWAY solder mask color](Docs/pcbway/pcbway_solder_mask.png)
 
 Full turnkey assembly was selected for this project, with all required components sourced and assembled by the PCBWay. Alternative assembly methods include fully or partially customer-supplied components.
 
@@ -71,13 +71,13 @@ Configurable assembly parameters include individual or panelized boards, top-sid
 
 During the ordering process, the assembly option was enabled and the corresponding parameters were entered as shown below:
 
-![PCBWAY assembly checkbox](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_assembly.png)
+![PCBWAY assembly checkbox](Docs/pcbway/pcbway_assembly.png)
 
 After clicking "Save to Cart," you can upload the BOM, CPL, and component placement orientation files to complete your order.
 
-![PCBWAY Upload bom, cpl, and component placement orientation](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_upload_bom_cpl_1.png)
+![PCBWAY Upload bom, cpl, and component placement orientation](Docs/pcbway/pcbway_upload_bom_cpl_1.png)
 
-![PCBWAY Upload bom, cpl, and component placement orientation](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_upload_bom_cpl_2.png)
+![PCBWAY Upload bom, cpl, and component placement orientation](Docs/pcbway/pcbway_upload_bom_cpl_2.png)
 
 After placing the order, design details could be clarified directly with PCBWay's engineering team, and errors in the Gerber files could be corrected before production
 
@@ -87,11 +87,11 @@ The production status could be monitored through PCBWay's online order tracking 
 
 The total turnaround time was approximately two weeks, including PCB fabrication, component sourcing, and assembly. Each board arrived individually sealed in an anti-static bag, with additional protective wrapping and cushioning to prevent damage during transportation
 
-![PCBWAY package](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_anti_static.JPEG)
+![PCBWAY package](Docs/pcbway/pcbway_anti_static.JPEG)
 
-![PCBWAY MCU and other components](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_mcu_overview.JPEG)
+![PCBWAY MCU and other components](Docs/pcbway/pcbway_mcu_overview.JPEG)
 
-![PCBWAY solder mask and silk screen](https://github.com/vuckale/takt11800/blob/master/Docs/pcbway/pcbway_silkscreen_overview.JPEG)
+![PCBWAY solder mask and silk screen](Docs/pcbway/pcbway_silkscreen_overview.JPEG)
 
 ### Assembly
 
