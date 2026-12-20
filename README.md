@@ -15,7 +15,7 @@ Originally designed for use in server rooms and rack-mounted setups
 
 - **Powered by QMK Firmware**
 - **VIA and VIAL Support**
-- **Trackball Support**
+- **Trackball Support in VIA**
 - **Drop-In Compatible**
 - **USB-C Connectivity**
 
