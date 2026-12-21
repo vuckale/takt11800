@@ -1,4 +1,4 @@
-# takt11800 - Compaq MX 11800 QMK/VIA Replacement PCB
+# takt11800 - Cherry G80 11800/Compaq MX 11800 QMK/VIA Replacement PCB
 
 <p align="center">
   <img src="Docs/pcbway/pcbway_pcb_showcase.JPEG" alt="PCBWay PCB Showcase" width="56%">
