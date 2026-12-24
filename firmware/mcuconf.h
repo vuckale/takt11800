@@ -17,3 +17,9 @@
 #pragma once
 
 #include_next <mcuconf.h>
+
+// The PS/2 clock (A0, EXTI line 0) interrupt must read each data bit while the
+// clock is low, about 40 us. At the default priority 3 it waits behind the USB
+// interrupt (3) and the system timer (2), and a late read corrupts the byte.
+#undef STM32_IRQ_EXTI0_1_PRIORITY
+#define STM32_IRQ_EXTI0_1_PRIORITY 1

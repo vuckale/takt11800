@@ -76,7 +76,11 @@ void takt_diag_error(void) {
 
 void takt_diag_packet(uint8_t status, int16_t x, int16_t y) {
     diag.packets++;
-    if (status & ((1 << PS2_MOUSE_X_OVFLW) | (1 << PS2_MOUSE_Y_OVFLW))) diag.overflows++;
+    // The firmware drops these, so keep them out of the movement stats.
+    if (status & ((1 << PS2_MOUSE_X_OVFLW) | (1 << PS2_MOUSE_Y_OVFLW))) {
+        diag.overflows++;
+        return;
+    }
     if (!x && !y) return;
     diag.moves++;
     // A chip that fakes a resolution by doubling counts never reports odd deltas.

@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include "quantum.h"
+#include "atomic_util.h"
 #include "mousekey.h"
 #include "ps2.h"
 #include "ps2_mouse.h"
@@ -127,6 +128,86 @@ static int16_t release(int32_t *queued, int32_t *carry, uint16_t ms) {
     return pixels;
 }
 
+extern volatile uint32_t ps2_edges, ps2_bad;
+extern volatile bool     ps2_realign;
+
+#define OVERFLOW_BITS ((1 << PS2_MOUSE_X_OVFLW) | (1 << PS2_MOUSE_Y_OVFLW))
+#define X_SIGN (1 << PS2_MOUSE_X_SIGN)
+#define Y_SIGN (1 << PS2_MOUSE_Y_SIGN)
+
+// Real moves stay far below 128 counts per packet, so in a real packet bit 3
+// of the status byte is set, the overflow bits are clear and each sign bit
+// matches the top bit of its movement byte.
+static bool plausible(const uint8_t *frame) {
+    uint8_t status = frame[0];
+    return (status & 0x08) && !(status & OVERFLOW_BITS) && !(status & X_SIGN) == !(frame[1] & 0x80) && !(status & Y_SIGN) == !(frame[2] & 0x80);
+}
+
+// Collect a packet's three bytes as they arrive, without waiting for the rest.
+// While the ball moves, this trackball sends packets back to back with no
+// pause between them, so packets are lined up by content. After a damaged
+// byte, drop the partial packet. A frame that fails the check above slides on
+// by one byte. After either, the next packet only confirms the alignment and
+// is not used, because a misaligned frame can pass the check by chance. When
+// the ball stops and the clock line goes quiet, restart the bit reader.
+static bool read_packet(uint8_t *status, int16_t *x, int16_t *y) {
+    static uint8_t  frame[3], count;
+    static uint32_t seen_edges, seen_bad;
+    static uint16_t edge_ms;
+    static bool     idle = true, confirm;
+
+    uint32_t bad = ps2_bad;
+    if (bad != seen_bad) {
+        seen_bad = bad;
+        count    = 0;
+        confirm  = true;
+        takt_diag_error();
+    }
+    uint32_t edges = ps2_edges;
+    if (edges != seen_edges) {
+        seen_edges = edges;
+        edge_ms    = timer_read();
+        idle       = false;
+    } else if (!idle && timer_elapsed(edge_ms) >= 2) {
+        // Unless an edge slipped in since the read above, the next one is
+        // the start bit of a new packet.
+        ATOMIC_BLOCK_FORCEON {
+            if (ps2_edges == edges) ps2_realign = true;
+        }
+        idle = true;
+        if (count) {
+            count = 0;
+            takt_diag_error();
+        }
+    }
+
+    while (pbuf_has_data()) {
+        frame[count++] = ps2_host_recv();
+        if (count < sizeof(frame)) continue;
+        if (!plausible(frame)) {
+            frame[0] = frame[1];
+            frame[1] = frame[2];
+            count    = 2;
+            confirm  = true;
+            takt_diag_error();
+            continue;
+        }
+        count = 0;
+        if (confirm) {
+            confirm = false;
+            continue;
+        }
+        *status = frame[0];
+        *x      = frame[1];
+        *y      = frame[2];
+        if (*status & X_SIGN) *x -= 256;
+        if (*status & Y_SIGN) *y -= 256;
+        takt_diag_packet(*status, *x, *y);
+        return true;
+    }
+    return false;
+}
+
 void takt_trackball_task(void) {
     static int16_t  remainder_h, remainder_v;
     static int32_t  queued_x, queued_y, carry_x, carry_y;
@@ -140,28 +221,8 @@ void takt_trackball_task(void) {
     takt_diag_tick();
     // This board negotiates standard three-byte PS/2 stream packets (ID 0).
     // Keep button-only packets and handle them before any USB report goes out.
-    if (pbuf_has_data()) {
-        extern bool ps2_empty;
-        uint8_t     status = ps2_host_recv();
-        if (!(status & 0x08)) {
-            takt_diag_error();
-            return;
-        }
-        x = ps2_host_recv_response();
-        if (ps2_empty) {
-            takt_diag_error();
-            return;
-        }
-        y = ps2_host_recv_response();
-        if (ps2_empty) {
-            takt_diag_error();
-            return;
-        }
-        if (status & (1 << PS2_MOUSE_X_SIGN)) x -= 256;
-        if (status & (1 << PS2_MOUSE_Y_SIGN)) y -= 256;
-        takt_diag_packet(status, x, y);
-        buttons = status & TAKT_BOTH;
-    }
+    uint8_t status;
+    if (read_packet(&status, &x, &y)) buttons = status & TAKT_BOTH;
 
     // Run even when the stationary ball sends no packets, so held keys
     // register as soon as the chord window expires.
