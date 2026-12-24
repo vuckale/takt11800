@@ -41,7 +41,12 @@ unplugging the keyboard.
 - **Pointer speed** multiplies cursor travel on both axes in half steps,
   from 1 (0.5×) to 15 (7.5×). The default is 14 (7×). Fractions of a pixel
   carry over to the next movement, so slow rolls stay smooth. Pointer speed
-  does not affect scrolling.
+  does not affect scrolling. It sets the speed of fast rolls. Slow rolls move
+  at as little as 3/8 of it, so the cursor moves in smaller steps.
+  Each movement is spread over a few milliseconds so the cursor glides instead
+  of jumping. To tune either, set `TAKT_ACCEL_BASE` (7 turns acceleration off)
+  or `TAKT_SMOOTH_DIVISOR` (1 turns spreading off) in `config.h`; see
+  `takt_trackball.h`.
 - **Horizontal scroll speed** and **Vertical scroll speed** range from 1
   (slowest) to 20 (fastest). Both default to 3.
 - **Reverse left/right scrolling** and **Reverse up/down scrolling** swap

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <stdlib.h>
 #include "quantum.h"
 #include "mousekey.h"
 #include "ps2.h"
@@ -100,16 +101,39 @@ static int16_t wheel_steps(int16_t *remainder, int16_t delta, uint8_t divisor, b
     return reverse ? -steps : steps;
 }
 
-// Carry the fractional part between packets so half-step speeds stay smooth.
-static int16_t pointer_steps(int16_t *remainder, int16_t delta) {
-    *remainder += delta * takt_trackball.speed;
-    int16_t steps = *remainder / TAKT_SPEED_DIVISOR;
-    *remainder %= TAKT_SPEED_DIVISOR;
-    return steps;
+// Pointer motion is queued in 1/16 px. Speed counts half pixels and the
+// acceleration factor eighths, so speed * eighths is already in 1/16 px.
+#define SUBPIXELS (TAKT_SPEED_DIVISOR * 8)
+
+static int16_t accel_eighths(int16_t x, int16_t y) {
+    int16_t ax = abs(x), ay = abs(y);
+    // Cheap stand-in for the length of the move.
+    int16_t length  = ax > ay ? ax + ay / 2 : ay + ax / 2;
+    int16_t eighths = TAKT_ACCEL_BASE + length;
+    return eighths < 8 ? eighths : 8;
+}
+
+// Move part of the queued motion into this report. Fractions of a pixel carry
+// over to the next one.
+static int16_t release(int32_t *queued, int32_t *carry, uint16_t ms) {
+    for (; ms && *queued; ms--) {
+        int32_t step = *queued / TAKT_SMOOTH_DIVISOR;
+        if (!step) step = *queued;
+        *queued -= step;
+        *carry += step;
+    }
+    int32_t pixels = *carry / SUBPIXELS;
+    *carry -= pixels * SUBPIXELS;
+    return pixels;
 }
 
 void takt_trackball_task(void) {
-    static int16_t remainder_h, remainder_v, remainder_x, remainder_y;
+    static int16_t  remainder_h, remainder_v;
+    static int32_t  queued_x, queued_y, carry_x, carry_y;
+    static uint16_t last_ms;
+    uint16_t        now = timer_read();
+    uint16_t        ms  = now - last_ms;
+    last_ms             = now;
     uint8_t        buttons = physical;
     int16_t        x = 0, y = 0;
 
@@ -146,11 +170,19 @@ void takt_trackball_task(void) {
     if (scrolling || (mousekey_get_report().buttons & MOUSE_BTN3)) {
         report.h = wheel_steps(&remainder_h, x * PS2_MOUSE_X_MULTIPLIER, takt_trackball.scroll_h, takt_trackball.invert_h);
         report.v = wheel_steps(&remainder_v, y * PS2_MOUSE_Y_MULTIPLIER, takt_trackball.scroll_v, takt_trackball.invert_v);
-        remainder_x = remainder_y = 0;
+        queued_x = queued_y = carry_x = carry_y = 0;
     } else {
         remainder_h = remainder_v = 0;
-        report.x                  = pointer_steps(&remainder_x, x);
-        report.y                  = pointer_steps(&remainder_y, -y);
+        if (x || y) {
+            int16_t gain = takt_trackball.speed * accel_eighths(x, y);
+            queued_x += (int32_t)x * gain;
+            queued_y -= (int32_t)y * gain;
+        }
+        // Release once per millisecond, the USB polling interval.
+        if (ms) {
+            report.x = release(&queued_x, &carry_x, ms);
+            report.y = release(&queued_y, &carry_y, ms);
+        }
     }
     if (x || y) ps2_mouse_moved_user(&report);
     send_mouse(report);
