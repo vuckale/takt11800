@@ -5,11 +5,11 @@
 1. Back up any existing remaps. Holding **Esc** while plugging in the keyboard
    enters STM32 DFU through Bootmagic and resets saved settings. Release Esc
    once the bootloader appears.
-2. Flash `vuckale_takt11800_vial.bin` with QMK Toolbox or run this command
+2. Flash `vuckale_takt11800_firmware_vial.bin` with QMK Toolbox or run this command
    from the directory containing the binary.
 
    ```sh
-   dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D vuckale_takt11800_vial.bin
+   dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D vuckale_takt11800_firmware_vial.bin
    ```
 
 3. Open [Vial](https://vial.rocks/) and connect to **Takt11800**. The layout
@@ -41,6 +41,6 @@ git -C "$vial_dir" checkout dd43959ae5c08d8a28d38a1acf7b04e86b14a344
 git -C "$vial_dir" submodule update --init lib/chibios lib/chibios-contrib lib/lufa lib/printf
 mkdir -p "$vial_dir/keyboards/vuckale"
 cp -R keyboards/vuckale/takt11800 "$vial_dir/keyboards/vuckale/"
-QMK_HOME="$vial_dir" make -C "$vial_dir" SKIP_GIT=yes vuckale/takt11800:vial
-cp "$vial_dir/vuckale_takt11800_vial.bin" .
+QMK_HOME="$vial_dir" make -C "$vial_dir" SKIP_GIT=yes vuckale/takt11800/firmware:vial
+cp "$vial_dir/vuckale_takt11800_firmware_vial.bin" .
 ```

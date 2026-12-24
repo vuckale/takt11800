@@ -10,7 +10,7 @@
                 {
                     "label": "Sensitivity",
                     "content": [
-                        {"label": "Pointer speed", "type": "range", "options": [1, 10], "unit": "×", "content": ["id_takt_speed", 0, 1]},
+                        {"label": "Pointer speed", "type": "range", "options": [1, 15], "content": ["id_takt_speed", 0, 1]},
                         {"label": "Horizontal scroll speed", "type": "range", "options": [1, 20], "content": ["id_takt_scroll_h", 0, 2]},
                         {"label": "Vertical scroll speed", "type": "range", "options": [1, 20], "content": ["id_takt_scroll_v", 0, 3]},
                         {"label": "Reverse left/right scrolling", "type": "toggle", "content": ["id_takt_invert_h", 0, 4]},

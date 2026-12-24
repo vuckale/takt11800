@@ -5,6 +5,7 @@
 #include "ps2.h"
 #include "ps2_mouse.h"
 #include "takt_trackball.h"
+#include "takt_diag.h"
 
 // Give the second switch a chance to close without sending a stray click.
 // A drag commits immediately on movement. The scroll button waits for release.
@@ -99,23 +100,42 @@ static int16_t wheel_steps(int16_t *remainder, int16_t delta, uint8_t divisor, b
     return reverse ? -steps : steps;
 }
 
+// Carry the fractional part between packets so half-step speeds stay smooth.
+static int16_t pointer_steps(int16_t *remainder, int16_t delta) {
+    *remainder += delta * takt_trackball.speed;
+    int16_t steps = *remainder / TAKT_SPEED_DIVISOR;
+    *remainder %= TAKT_SPEED_DIVISOR;
+    return steps;
+}
+
 void takt_trackball_task(void) {
-    static int16_t remainder_h, remainder_v;
+    static int16_t remainder_h, remainder_v, remainder_x, remainder_y;
     uint8_t        buttons = physical;
     int16_t        x = 0, y = 0;
 
+    takt_diag_tick();
     // This board negotiates standard three-byte PS/2 stream packets (ID 0).
     // Keep button-only packets and handle them before any USB report goes out.
     if (pbuf_has_data()) {
         extern bool ps2_empty;
         uint8_t     status = ps2_host_recv();
-        if (!(status & 0x08)) return;
+        if (!(status & 0x08)) {
+            takt_diag_error();
+            return;
+        }
         x = ps2_host_recv_response();
-        if (ps2_empty) return;
+        if (ps2_empty) {
+            takt_diag_error();
+            return;
+        }
         y = ps2_host_recv_response();
-        if (ps2_empty) return;
+        if (ps2_empty) {
+            takt_diag_error();
+            return;
+        }
         if (status & (1 << PS2_MOUSE_X_SIGN)) x -= 256;
         if (status & (1 << PS2_MOUSE_Y_SIGN)) y -= 256;
+        takt_diag_packet(status, x, y);
         buttons = status & TAKT_BOTH;
     }
 
@@ -126,10 +146,11 @@ void takt_trackball_task(void) {
     if (scrolling || (mousekey_get_report().buttons & MOUSE_BTN3)) {
         report.h = wheel_steps(&remainder_h, x * PS2_MOUSE_X_MULTIPLIER, takt_trackball.scroll_h, takt_trackball.invert_h);
         report.v = wheel_steps(&remainder_v, y * PS2_MOUSE_Y_MULTIPLIER, takt_trackball.scroll_v, takt_trackball.invert_v);
+        remainder_x = remainder_y = 0;
     } else {
         remainder_h = remainder_v = 0;
-        report.x                  = x * takt_trackball.speed;
-        report.y                  = -y * takt_trackball.speed;
+        report.x                  = pointer_steps(&remainder_x, x);
+        report.y                  = pointer_steps(&remainder_y, -y);
     }
     if (x || y) ps2_mouse_moved_user(&report);
     send_mouse(report);

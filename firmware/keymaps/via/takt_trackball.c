@@ -41,14 +41,20 @@ typedef union {
 
 _Static_assert(sizeof(saved_settings_t) == sizeof(uint32_t), "Trackball settings must fit in user EEPROM");
 
-enum { SCROLL_MAX = 20, DEFAULT_SCROLL_SPEED = 2 };
+enum { SCROLL_MAX = TAKT_SCROLL_MAX, DEFAULT_SCROLL_SPEED = 3 };
 
-// Supported right-button keycodes use only 13 bits of the upper half.
-#define SPEED_VERSION_MASK (3UL << 30)
-#define SPEED_VERSION_CURRENT (3UL << 30)
+// Supported right-button keycodes end at bit 28 of the keyboard word. The
+// three bits above record the scales of the saved speeds.
+#define SPEED_VERSION_MASK (7UL << 29)
+// VIA scroll speeds run from slow to fast. Pointer speed is a whole multiple.
+#define SPEED_VERSION_SCROLL (6UL << 29)
+// Pointer speed counts half steps.
+#define SPEED_VERSION_CURRENT (7UL << 29)
+// Highest whole-number pointer speed before the half-step scale.
+#define OLD_SPEED_MAX 10
 
 static const takt_trackball_config_t defaults = {
-    .speed = 3,
+    .speed = 14,
     .scroll_h = SCROLL_MAX + 1 - DEFAULT_SCROLL_SPEED,
     .scroll_v = SCROLL_MAX + 1 - DEFAULT_SCROLL_SPEED,
     .left = MS_BTN1, .right = MS_BTN2, .both = MS_BTN3, .scroll_button = TAKT_RIGHT,
@@ -98,7 +104,7 @@ static bool valid_action(uint16_t code) {
 }
 
 static bool valid_settings(takt_trackball_config_t config) {
-    return config.speed >= 1 && config.speed <= 10 &&
+    return config.speed >= 1 && config.speed <= TAKT_SPEED_MAX &&
            config.scroll_h >= 1 && config.scroll_h <= SCROLL_MAX &&
            config.scroll_v >= 1 && config.scroll_v <= SCROLL_MAX &&
            config.invert_h <= 1 && config.invert_v <= 1 && config.scroll_button <= TAKT_RIGHT &&
@@ -110,10 +116,10 @@ static void save_settings(void);
 void via_init_kb(void) {
     saved_settings_t saved = {.raw = eeconfig_read_user()};
     takt_trackball_config_t config = defaults;
-    bool current_speeds = false;
+    uint32_t version = 0;
     if (saved.has_buttons) {
         uint32_t buttons     = eeconfig_read_kb();
-        current_speeds       = (buttons & SPEED_VERSION_MASK) == SPEED_VERSION_CURRENT;
+        version              = buttons & SPEED_VERSION_MASK;
         config.left          = (uint16_t)buttons;
         config.right         = (buttons & ~SPEED_VERSION_MASK) >> 16;
         config.both          = saved.both;
@@ -130,16 +136,30 @@ void via_init_kb(void) {
         config.invert_h = (saved.raw >> 24) & 1;
         config.invert_v = saved.raw >> 25;
     }
+    bool current_speeds = version == SPEED_VERSION_CURRENT;
+    if (!current_speeds) {
+        // Keep the saved pointer speed. 1x-7x become 2-14 half steps,
+        // and 8x-10x become the new 7.5x maximum. Larger values are invalid.
+        if (config.speed > OLD_SPEED_MAX) {
+            config.speed = 0;
+        } else if (config.speed * 2 > TAKT_SPEED_MAX) {
+            config.speed = TAKT_SPEED_MAX;
+        } else {
+            config.speed *= 2;
+        }
+    }
     if (!valid_settings(config)) {
         takt_trackball = defaults;
         return;
     }
     takt_trackball = config;
     if (!current_speeds) {
-        // Move only axes at the old minimum one step right. Keep the
-        // saved pointer speed and any custom scroll speeds unchanged.
-        if (config.scroll_h == SCROLL_MAX) takt_trackball.scroll_h = defaults.scroll_h;
-        if (config.scroll_v == SCROLL_MAX) takt_trackball.scroll_v = defaults.scroll_v;
+        if (version != SPEED_VERSION_SCROLL) {
+            // Move only axes at the old minimum one step right. Keep any
+            // custom scroll speeds unchanged.
+            if (config.scroll_h == SCROLL_MAX) takt_trackball.scroll_h = SCROLL_MAX - 1;
+            if (config.scroll_v == SCROLL_MAX) takt_trackball.scroll_v = SCROLL_MAX - 1;
+        }
         save_settings();
     }
 }
