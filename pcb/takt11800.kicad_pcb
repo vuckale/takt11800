@@ -117,7 +117,7 @@
 			(mirror no)
 			(drillshape 0)
 			(scaleselection 1)
-			(outputdirectory "C:/Users/aleks/Documents/Projects/takt11800/Fabrication/Gerbers/")
+			(outputdirectory "C:/Users/aleks/Documents/Projects/takt11800/fabrication/gerbers/")
 		)
 	)
 	(net 0 "")
